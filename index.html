@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharma Intelligence - News Aggregator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #0A0E27;
+            color: #f0f0f0;
+        }
+
+        header {
+            background-color: #0f1333;
+            border-bottom: 1px solid #1a1f3a;
+            padding: 2rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .header-content {
+            max-width: 90rem;
+            margin: 0 auto;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            font-family: Georgia, 'Times New Roman', serif;
+        }
+
+        .header-subtitle {
+            font-size: 1.125rem;
+            color: #8b92b3;
+        }
+
+        .header-stats {
+            font-size: 0.875rem;
+            color: #8b92b3;
+        }
+
+        .settings-btn {
+            background-color: #1a1f3a;
+            color: #c8f542;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: opacity 0.2s;
+        }
+
+        .settings-btn:hover {
+            opacity: 0.8;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 0.75rem 0.75rem 2.75rem;
+            background-color: #1a1f3a;
+            color: #f0f0f0;
+            border: 1px solid #2a3454;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .search-input::placeholder {
+            color: #5a6280;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 0.75rem;
+            color: #5a6280;
+        }
+
+        .categories {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .category-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: 1px solid #2a3454;
+            background-color: #1a1f3a;
+            color: #8b92b3;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .category-btn.active {
+            background-color: #c8f542;
+            color: #0A0E27;
+            border-color: #c8f542;
+        }
+
+        .container {
+            max-width: 90rem;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 2rem;
+        }
+
+        .news-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .news-item {
+            background-color: #0f1333;
+            border: 1px solid #1a1f3a;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .news-item:hover {
+            border-color: #2a3454;
+        }
+
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .impact-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: #8b92b3;
+        }
+
+        .impact-dot {
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+        }
+
+        .impact-high {
+            background-color: #FF6B6B;
+        }
+
+        .impact-medium {
+            background-color: #FFD93D;
+        }
+
+        .impact-low {
+            background-color: #95E1D3;
+        }
+
+        .external-link {
+            color: #c8f542;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+
+        .news-item:hover .external-link {
+            opacity: 1;
+        }
+
+        .news-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 0.5rem;
+            color: #f0f0f0;
+        }
+
+        .news-summary {
+            font-size: 0.875rem;
+            line-height: 1.6;
+            color: #a8b0c8;
+            margin-bottom: 1rem;
+        }
+
+        .news-meta {
+            display: flex;
+            gap: 1rem;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+        }
+
+        .source-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+        }
+
+        .timestamp {
+            color: #5a6280;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sidebar-card {
+            background-color: #0f1333;
+            border: 1px solid #1a1f3a;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            position: sticky;
+            top: 7rem;
+        }
+
+        .sidebar-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #f0f0f0;
+        }
+
+        .stats {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #1a1f3a;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+        }
+
+        .stat-label {
+            color: #5a6280;
+        }
+
+        .stat-value {
+            color: #c8f542;
+            font-weight: 600;
+        }
+
+        .stat-value.high {
+            color: #FF6B6B;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        button {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #c8f542;
+            color: #0A0E27;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background-color: #1a1f3a;
+            color: #8b92b3;
+            border: 1px solid #2a3454;
+        }
+
+        .btn-secondary:hover {
+            background-color: #252d48;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: #0f1333;
+            border: 1px solid #1a1f3a;
+            border-radius: 0.5rem;
+            width: 100%;
+            max-width: 48rem;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #1a1f3a;
+            background-color: #0f1333;
+            position: sticky;
+            top: 0;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #f0f0f0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #8b92b3;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .refresh-btn {
+            background: none;
+            border: none;
+            color: #c8f542;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            transition: transform 0.3s, opacity 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .refresh-btn:hover {
+            opacity: 0.8;
+            transform: rotate(180deg);
+        }
+
+        .refresh-btn.spinning {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #1a1f3a;
+            background-color: #0a0e27;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            background: none;
+            color: #8b92b3;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: #c8f542;
+            border-bottom-color: #c8f542;
+            background-color: #0f1333;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 1.5rem;
+            background-color: #0f1333;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            color: #a8b0c8;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            background-color: #0f1333;
+            color: #f0f0f0;
+            border: 1px solid #2a3454;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #c8f542;
+        }
+
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background-color: #1a1f3a;
+            border: 1px solid #2a3454;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+
+        .item:hover {
+            background-color: #252d48;
+        }
+
+        .item-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        .item-color {
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            color: #f0f0f0;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .item-meta {
+            color: #5a6280;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #FF6B6B;
+            cursor: pointer;
+            padding: 0.25rem;
+            font-size: 1rem;
+            transition: opacity 0.2s;
+        }
+
+        .delete-btn:hover {
+            opacity: 0.8;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: #8b92b3;
+            cursor: pointer;
+            padding: 0.25rem;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+
+        .toggle-btn.active {
+            color: #c8f542;
+        }
+
+        .toggle-btn:hover {
+            opacity: 0.8;
+        }
+
+        .section-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            padding: 0 0.5rem;
+        }
+
+        .section-title.commercialization {
+            color: #c8f542;
+        }
+
+        .section-title.licensing {
+            color: #FF6B35;
+        }
+
+        .section-title.regulatory {
+            color: #4A90E2;
+        }
+
+        .section-title.clinical {
+            color: #00A86B;
+        }
+
+        .section-title.financial {
+            color: #FFD93D;
+        }
+
+        .section-title.ipo {
+            color: #9D4EDD;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .spinner {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+            font-size: 2rem;
+            color: #c8f542;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 0;
+            color: #5a6280;
+        }
+
+        .error-message {
+            background-color: #FF6B6B20;
+            border: 1px solid #FF6B6B;
+            color: #FF6B6B;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        footer {
+            border-top: 1px solid #1a1f3a;
+            margin-top: 3rem;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            color: #5a6280;
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar-card {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .header-top {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .categories {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="header-top">
+                <div>
+                    <h1>Pharma Intelligence</h1>
+                    <p class="header-subtitle">Real-time monitoring across pharma news sources</p>
+                    <p class="header-stats" id="headerStats">Loading...</p>
+                </div>
+                <button class="settings-btn" onclick="openSettings()">⚙️</button>
+            </div>
+
+            <!-- Search -->
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input
+                    type="text"
+                    class="search-input"
+                    id="searchInput"
+                    placeholder="Search news by title or content..."
+                    onkeyup="filterNews()"
+                >
+            </div>
+
+            <!-- Categories -->
+            <div class="categories" id="categoriesContainer"></div>
+
+            <!-- Time Period Filter -->
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem; align-items: center; justify-content: space-between;">
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <span style="font-size: 0.875rem; color: #8b92b3;">Filter by:</span>
+                    <div class="categories" id="timePeriodsContainer"></div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <span id="lastUpdated" style="font-size: 0.75rem; color: #5a6280;">Updated now</span>
+                    <button id="refreshButton" class="refresh-btn" onclick="manualRefresh()" title="Refresh feed">🔄</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- News Feed -->
+        <div class="news-feed" id="newsFeed"></div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-card">
+                <h3 class="sidebar-title">Dashboard</h3>
+                <div class="stats">
+                    <div class="stat-row">
+                        <span class="stat-label">Active Sources</span>
+                        <span class="stat-value" id="activeSources">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Keywords Tracked</span>
+                        <span class="stat-value" id="keywordCount">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">News Items</span>
+                        <span class="stat-value" id="newsCount">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">High Impact</span>
+                        <span class="stat-value high" id="highImpact">0</span>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn-primary" onclick="manualRefresh()">🔄 Refresh Feed</button>
+                    <button class="btn-secondary" onclick="openSettingsTab('sources')">⚙️ Manage Sources</button>
+                    <button class="btn-secondary" onclick="openSettingsTab('keywords')">🔍 Manage Keywords</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal" onclick="if(event.target === this) closeSettings()">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h2 class="modal-title">Settings</h2>
+                <button class="close-btn" onclick="closeSettings()">✕</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('sources')">News Sources</button>
+                <button class="tab-btn" onclick="switchTab('keywords')">Search Keywords</button>
+            </div>
+
+            <!-- Sources Tab -->
+            <div id="sourcesTab" class="tab-content active">
+                <h3 class="sidebar-title">Configured News Sources</h3>
+                <p style="color: #8b92b3; font-size: 0.875rem; margin-bottom: 1rem;">
+                    Add RSS feeds, API endpoints, or website URLs to track pharma news across multiple platforms.
+                </p>
+
+                <div id="errorMessage"></div>
+                <div class="item-list" id="sourcesList"></div>
+
+                <div id="sourceForm" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Source Name</label>
+                        <input type="text" class="form-input" id="sourceNameInput" placeholder="e.g., EndpointsNews, Fierce Pharma">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Source URL or Feed</label>
+                        <input type="text" class="form-input" id="sourceUrlInput" placeholder="https://example.com or RSS feed URL">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Source Type</label>
+                        <select class="form-select" id="sourceTypeSelect">
+                            <option value="rss">RSS Feed</option>
+                            <option value="api">API Endpoint</option>
+                            <option value="website">Website URL</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn-primary" onclick="addSource()" style="flex: 1;">Add Source</button>
+                        <button class="btn-secondary" onclick="cancelSourceForm()" style="flex: 1;">Cancel</button>
+                    </div>
+                </div>
+
+                <button class="btn-secondary" style="width: 100%; display: none;" id="addSourceBtn" onclick="showSourceForm()">
+                    ➕ Add New Source
+                </button>
+            </div>
+
+            <!-- Keywords Tab -->
+            <div id="keywordsTab" class="tab-content">
+                <h3 class="sidebar-title">Search Keywords</h3>
+                <p style="color: #8b92b3; font-size: 0.875rem; margin-bottom: 1rem;">
+                    Define keywords to automatically tag and categorize articles across your news sources.
+                </p>
+
+                <div id="keywordsList"></div>
+
+                <div id="keywordForm" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Keyword</label>
+                        <input type="text" class="form-input" id="keywordInput" placeholder="e.g., clinical trial, market exclusivity">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" id="keywordCategorySelect">
+                            <option value="commercialization">Commercialization</option>
+                            <option value="licensing">Licensing</option>
+                            <option value="regulatory">Regulatory</option>
+                            <option value="clinical">Clinical Trials</option>
+                            <option value="financial">Financial</option>
+                            <option value="ipo">IPO & Capital</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn-primary" onclick="addKeyword()" style="flex: 1;">Add Keyword</button>
+                        <button class="btn-secondary" onclick="cancelKeywordForm()" style="flex: 1;">Cancel</button>
+                    </div>
+                </div>
+
+                <button class="btn-secondary" style="width: 100%; display: none;" id="addKeywordBtn" onclick="showKeywordForm()">
+                    ➕ Add New Keyword
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p id="footerText">Pharma Intelligence • Updated <span id="footerTime"></span> • Fetching live news from configured sources</p>
+    </footer>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        
+        // State
+        let allNews = [];
+        let sources = [];
+        let keywords = [];
+        let selectedCategory = 'all';
+        let selectedTimePeriod = 'all';
+        let lastRefreshTime = new Date();
+        let autoRefreshInterval = null;
+        let isLoading = false;
+
+        const categories = [
+            { id: 'all', label: 'All News' },
+            { id: 'oncology', label: 'Oncology' },
+            { id: 'rare-disease', label: 'Rare Disease' },
+            { id: 'regulatory', label: 'Regulatory' },
+            { id: 'deals', label: 'M&A & Deals' },
+            { id: 'clinical', label: 'Clinical Trials' },
+            { id: 'commercialization', label: 'Commercialization' },
+            { id: 'licensing', label: 'Licensing' },
+        ];
+
+        const timePeriods = [
+            { id: 'all', label: 'All Time' },
+            { id: '24h', label: 'Last 24 Hours' },
+            { id: '7d', label: 'Last 7 Days' },
+            { id: '30d', label: 'Last 30 Days' },
+            { id: '90d', label: 'Last 90 Days' },
+        ];
+
+        const keywordCategories = [
+            { id: 'commercialization', label: 'Commercialization', color: '#c8f542' },
+            { id: 'licensing', label: 'Licensing', color: '#FF6B35' },
+            { id: 'regulatory', label: 'Regulatory', color: '#4A90E2' },
+            { id: 'clinical', label: 'Clinical Trials', color: '#00A86B' },
+            { id: 'financial', label: 'Financial', color: '#FFD93D' },
+            { id: 'ipo', label: 'IPO & Capital', color: '#9D4EDD' },
+        ];
+
+        // Initialize
+        async function init() {
+            try {
+                await loadSources();
+                await loadKeywords();
+                await loadNews();
+                renderCategories();
+                renderTimePeriods();
+                renderSources();
+                renderKeywords();
+                updateStats();
+                updateTime();
+                updateLastRefreshTime();
+                
+                // Auto-refresh every 5 minutes
+                startAutoRefresh();
+                
+                // Update time displays
+                setInterval(updateTime, 60000);
+                setInterval(updateLastRefreshTime, 10000);
+            } catch (error) {
+                console.error('Init error:', error);
+                showError('Failed to connect to server. Is the Node.js backend running on port 3000?');
+            }
+        }
+
+        // API Functions
+        async function loadNews() {
+            try {
+                isLoading = true;
+                const response = await fetch(`${API_BASE}/news`);
+                if (!response.ok) throw new Error('Failed to fetch news');
+                allNews = await response.json();
+                filterNews();
+                isLoading = false;
+            } catch (error) {
+                console.error('Error loading news:', error);
+                showError('Failed to fetch news: ' + error.message);
+                isLoading = false;
+            }
+        }
+
+        async function loadSources() {
+            try {
+                const response = await fetch(`${API_BASE}/sources`);
+                if (!response.ok) throw new Error('Failed to fetch sources');
+                sources = await response.json();
+            } catch (error) {
+                console.error('Error loading sources:', error);
+            }
+        }
+
+        async function loadKeywords() {
+            try {
+                const response = await fetch(`${API_BASE}/keywords`);
+                if (!response.ok) throw new Error('Failed to fetch keywords');
+                keywords = await response.json();
+            } catch (error) {
+                console.error('Error loading keywords:', error);
+            }
+        }
+
+        async function addSourceAPI(name, url, type) {
+            try {
+                const response = await fetch(`${API_BASE}/sources`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, url, type })
+                });
+                if (!response.ok) throw new Error('Failed to add source');
+                const newSource = await response.json();
+                sources.push(newSource);
+                return newSource;
+            } catch (error) {
+                console.error('Error adding source:', error);
+                showError('Failed to add source: ' + error.message);
+            }
+        }
+
+        async function deleteSourceAPI(id) {
+            try {
+                const response = await fetch(`${API_BASE}/sources/${id}`, {
+                    method: 'DELETE'
+                });
+                if (!response.ok) throw new Error('Failed to delete source');
+                sources = sources.filter(s => s.id !== id);
+            } catch (error) {
+                console.error('Error deleting source:', error);
+                showError('Failed to delete source: ' + error.message);
+            }
+        }
+
+        async function toggleSourceAPI(id, active) {
+            try {
+                const response = await fetch(`${API_BASE}/sources/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ active })
+                });
+                if (!response.ok) throw new Error('Failed to update source');
+                const updated = await response.json();
+                sources = sources.map(s => s.id === id ? updated : s);
+            } catch (error) {
+                console.error('Error updating source:', error);
+                showError('Failed to update source: ' + error.message);
+            }
+        }
+
+        async function addKeywordAPI(keyword, category) {
+            try {
+                const response = await fetch(`${API_BASE}/keywords`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ keyword, category })
+                });
+                if (!response.ok) throw new Error('Failed to add keyword');
+                const newKeyword = await response.json();
+                keywords.push(newKeyword);
+                return newKeyword;
+            } catch (error) {
+                console.error('Error adding keyword:', error);
+                showError('Failed to add keyword: ' + error.message);
+            }
+        }
+
+        async function deleteKeywordAPI(id) {
+            try {
+                const response = await fetch(`${API_BASE}/keywords/${id}`, {
+                    method: 'DELETE'
+                });
+                if (!response.ok) throw new Error('Failed to delete keyword');
+                keywords = keywords.filter(k => k.id !== id);
+            } catch (error) {
+                console.error('Error deleting keyword:', error);
+                showError('Failed to delete keyword: ' + error.message);
+            }
+        }
+
+        // UI Functions
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.innerHTML = `<div class="error-message">${message}</div>`;
+            setTimeout(() => {
+                errorDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categoriesContainer');
+            container.innerHTML = categories.map(cat => `
+                <button class="category-btn ${selectedCategory === cat.id ? 'active' : ''}" 
+                    onclick="selectCategory('${cat.id}')">
+                    ${cat.label}
+                </button>
+            `).join('');
+        }
+
+        function renderTimePeriods() {
+            const container = document.getElementById('timePeriodsContainer');
+            container.innerHTML = timePeriods.map(period => `
+                <button class="category-btn ${selectedTimePeriod === period.id ? 'active' : ''}" 
+                    onclick="selectTimePeriod('${period.id}')">
+                    ${period.label}
+                </button>
+            `).join('');
+        }
+
+        function selectCategory(catId) {
+            selectedCategory = catId;
+            renderCategories();
+            filterNews();
+        }
+
+        function selectTimePeriod(periodId) {
+            selectedTimePeriod = periodId;
+            renderTimePeriods();
+            filterNews();
+        }
+
+        function getTimeThreshold(period) {
+            const now = new Date();
+            const thresholds = {
+                'all': new Date(0),
+                '24h': new Date(now.getTime() - 24 * 60 * 60 * 1000),
+                '7d': new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
+                '30d': new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000),
+                '90d': new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000),
+            };
+            return thresholds[period] || new Date(0);
+        }
+
+        function filterNews() {
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            const timeThreshold = getTimeThreshold(selectedTimePeriod);
+            let filtered = allNews;
+
+            if (selectedCategory !== 'all') {
+                filtered = filtered.filter(n => n.category === selectedCategory);
+            }
+
+            filtered = filtered.filter(n => new Date(n.timestamp) >= timeThreshold);
+
+            if (searchQuery) {
+                filtered = filtered.filter(n =>
+                    n.title.toLowerCase().includes(searchQuery) ||
+                    n.summary.toLowerCase().includes(searchQuery)
+                );
+            }
+
+            renderNews(filtered);
+        }
+
+        function renderNews(newsItems) {
+            const feed = document.getElementById('newsFeed');
+            
+            if (isLoading) {
+                feed.innerHTML = '<div class="loading"><div class="spinner">🔄</div><p>Fetching fresh news...</p></div>';
+                return;
+            }
+
+            if (newsItems.length === 0) {
+                feed.innerHTML = '<div class="empty-state">No articles match your filters.</div>';
+                return;
+            }
+
+            feed.innerHTML = newsItems.map(item => {
+                const impactClass = `impact-${item.impact}`;
+                const source = sources.find(s => s.name === item.source);
+                const sourceColor = source ? source.color : '#666';
+                const timeDiff = Math.floor((Date.now() - new Date(item.timestamp)) / (1000 * 60));
+                
+                let timeString;
+                if (timeDiff < 60) timeString = 'just now';
+                else if (timeDiff < 1440) timeString = `${timeDiff} min ago`;
+                else timeString = `${Math.floor(timeDiff / 1440)} days ago`;
+
+                return `
+                    <div class="news-item">
+                        <div class="news-header">
+                            <div class="impact-badge">
+                                <div class="impact-dot ${impactClass}"></div>
+                                ${item.impact.toUpperCase()}
+                            </div>
+                            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="external-link" title="Read full article">🔗</a>
+                        </div>
+                        <h3 class="news-title">${item.title}</h3>
+                        <p class="news-summary">${item.summary.substring(0, 300)}${item.summary.length > 300 ? '...' : ''}</p>
+                        <div class="news-meta">
+                            <div>
+                                <span class="source-badge" style="background-color: ${sourceColor}33; color: ${sourceColor};">
+                                    ${item.source}
+                                </span>
+                                <span class="timestamp">${timeString}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSources() {
+            const sourcesList = document.getElementById('sourcesList');
+            const addSourceBtn = document.getElementById('addSourceBtn');
+
+            sourcesList.innerHTML = sources.map(source => `
+                <div class="item">
+                    <div class="item-left">
+                        <button class="toggle-btn ${source.active ? 'active' : ''}" 
+                            onclick="toggleSource(${source.id})" title="Toggle source">
+                            ${source.active ? '👁️' : '🚫'}
+                        </button>
+                        <div class="item-color" style="background-color: ${source.color}"></div>
+                        <div class="item-info">
+                            <div class="item-name">${source.name}</div>
+                            <div class="item-meta">${source.url} • ${source.type.toUpperCase()}</div>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="delete-btn" onclick="deleteSource(${source.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+
+            addSourceBtn.style.display = 'block';
+        }
+
+        function renderKeywords() {
+            const keywordsList = document.getElementById('keywordsList');
+            const addKeywordBtn = document.getElementById('addKeywordBtn');
+            
+            let html = '';
+            keywordCategories.forEach(cat => {
+                const keywordsInCat = keywords.filter(k => k.category === cat.id);
+                if (keywordsInCat.length === 0) return;
+
+                html += `<h4 class="section-title ${cat.id}">${cat.label}</h4>`;
+                keywordsInCat.forEach(keyword => {
+                    html += `
+                        <div class="item">
+                            <div class="item-left">
+                                <div class="item-color" style="background-color: ${cat.color}"></div>
+                                <div class="item-info">
+                                    <div class="item-name">${keyword.keyword}</div>
+                                </div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="delete-btn" onclick="deleteKeyword(${keyword.id})">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            keywordsList.innerHTML = html;
+            addKeywordBtn.style.display = 'block';
+        }
+
+        // Source Management
+        function showSourceForm() {
+            document.getElementById('sourceForm').style.display = 'block';
+            document.getElementById('addSourceBtn').style.display = 'none';
+        }
+
+        function cancelSourceForm() {
+            document.getElementById('sourceForm').style.display = 'none';
+            document.getElementById('addSourceBtn').style.display = 'block';
+            document.getElementById('sourceNameInput').value = '';
+            document.getElementById('sourceUrlInput').value = '';
+        }
+
+        async function addSource() {
+            const name = document.getElementById('sourceNameInput').value.trim();
+            const url = document.getElementById('sourceUrlInput').value.trim();
+            const type = document.getElementById('sourceTypeSelect').value;
+
+            if (!name || !url) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            await addSourceAPI(name, url, type);
+            renderSources();
+            cancelSourceForm();
+            updateStats();
+            await loadNews();
+        }
+
+        async function deleteSource(id) {
+            if (confirm('Delete this source?')) {
+                await deleteSourceAPI(id);
+                renderSources();
+                updateStats();
+                await loadNews();
+            }
+        }
+
+        async function toggleSource(id) {
+            const source = sources.find(s => s.id === id);
+            if (source) {
+                await toggleSourceAPI(id, !source.active);
+                renderSources();
+                updateStats();
+                await loadNews();
+            }
+        }
+
+        // Keyword Management
+        function showKeywordForm() {
+            document.getElementById('keywordForm').style.display = 'block';
+            document.getElementById('addKeywordBtn').style.display = 'none';
+        }
+
+        function cancelKeywordForm() {
+            document.getElementById('keywordForm').style.display = 'none';
+            document.getElementById('addKeywordBtn').style.display = 'block';
+            document.getElementById('keywordInput').value = '';
+        }
+
+        async function addKeyword() {
+            const keyword = document.getElementById('keywordInput').value.trim();
+            const category = document.getElementById('keywordCategorySelect').value;
+
+            if (!keyword) {
+                showError('Please enter a keyword');
+                return;
+            }
+
+            await addKeywordAPI(keyword, category);
+            renderKeywords();
+            cancelKeywordForm();
+            updateStats();
+        }
+
+        async function deleteKeyword(id) {
+            if (confirm('Delete this keyword?')) {
+                await deleteKeywordAPI(id);
+                renderKeywords();
+                updateStats();
+            }
+        }
+
+        // Refresh Functions
+        async function manualRefresh() {
+            const btn = document.getElementById('refreshButton');
+            btn.classList.add('spinning');
+            
+            try {
+                await loadNews();
+                lastRefreshTime = new Date();
+                updateLastRefreshTime();
+            } catch (error) {
+                console.error('Refresh error:', error);
+            } finally {
+                btn.classList.remove('spinning');
+            }
+        }
+
+        function updateTime() {
+            document.getElementById('footerTime').textContent = new Date().toLocaleTimeString();
+        }
+
+        function updateLastRefreshTime() {
+            const now = new Date();
+            const diff = Math.floor((now - lastRefreshTime) / 1000);
+            
+            if (diff < 60) {
+                document.getElementById('lastUpdated').textContent = 'Updated now';
+            } else if (diff < 3600) {
+                const minutes = Math.floor(diff / 60);
+                document.getElementById('lastUpdated').textContent = `Updated ${minutes}m ago`;
+            } else {
+                const hours = Math.floor(diff / 3600);
+                document.getElementById('lastUpdated').textContent = `Updated ${hours}h ago`;
+            }
+        }
+
+        function startAutoRefresh() {
+            autoRefreshInterval = setInterval(() => {
+                manualRefresh();
+            }, 5 * 60 * 1000);
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('activeSources').textContent = sources.filter(s => s.active).length;
+            document.getElementById('keywordCount').textContent = keywords.length;
+            document.getElementById('newsCount').textContent = allNews.length;
+            document.getElementById('highImpact').textContent = allNews.filter(n => n.impact === 'high').length;
+            document.getElementById('headerStats').textContent = `${sources.filter(s => s.active).length} active sources • ${keywords.length} keywords tracked`;
+        }
+
+        // Modal Functions
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function openSettingsTab(tab) {
+            switchTab(tab);
+            openSettings();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tab + 'Tab').classList.add('active');
+            
+            const buttons = document.querySelectorAll('.tab-btn');
+            const tabIndex = Array.from(buttons).findIndex(btn => btn.textContent.includes(tab === 'sources' ? 'Sources' : 'Keywords'));
+            if (tabIndex >= 0) buttons[tabIndex].classList.add('active');
+        }
+
+        // Initialize on load
+        window.addEventListener('load', init);
+
+        // Cleanup on unload
+        window.addEventListener('beforeunload', () => {
+            stopAutoRefresh();
+        });
+    </script>
+</body>
+</html>

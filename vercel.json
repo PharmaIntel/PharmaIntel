@@ -1,0 +1,24 @@
+// vercel.json - Deployment configuration for Vercel
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "server.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "server.js"
+    },
+    {
+      "src": "/.*",
+      "dest": "public/index.html",
+      "methods": ["GET", "HEAD"]
+    }
+  ],
+  "env": {
+    "NODE_ENV": "production"
+  }
+}
